@@ -1,14 +1,21 @@
 "use client";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { properties } from "@/content/properties";
-import { locations } from "@/content/editorial";
-import { Locale, pick, typeLabels, amenityLabels } from "@/lib/locale";
+import { Locale, pick, amenityLabels } from "@/lib/locale";
 import { useFavorites } from "@/hooks/favorites";
 import Card from "./Card";
 import MapView from "@/components/maps/LazyMap";
 import { List, Grid2X2, Map as MapIcon, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
+import {
+  getFilteredAndSortedProperties,
+  getFilterOptions,
+  NUMERIC_FILTERS,
+  AMENITY_FILTER_KEYS,
+  type FilterState,
+  type FilterOptions,
+} from "@/lib/filters";
+
 export default function Catalog({
   lang,
   favorites = false,
@@ -21,14 +28,48 @@ export default function Catalog({
     path = usePathname(),
     { saved } = useFavorites(),
     [expanded, setExpanded] = useState(false);
-  const t = (h: string, e: string) => pick(lang, h, e),
-    get = (k: string) => query.get(k) || "",
-    view = get("view") || "grid";
-  const parseNum = (k: string, fallback: number) => {
-    const v = get(k);
-    const n = Number(v);
-    return Number.isFinite(n) ? n : fallback;
-  };
+
+  const t = (h: string, e: string) => pick(lang, h, e);
+  const get = (k: string) => query.get(k) || "";
+  const view = get("view") || "grid";
+
+  // URL paraméterek -> szűrő objektummá alakítása
+  const filters = useMemo<FilterState>(() => {
+    const f: FilterState = {};
+    for (const [key, value] of query.entries()) {
+      if (value) f[key] = value;
+    }
+    return f;
+  }, [query]);
+
+  // Szűrt és rendezett ingatlanok kiszámítása
+  const items = useMemo(() =>
+    getFilteredAndSortedProperties(filters, saved, favorites),
+    [filters, saved, favorites],
+  );
+
+  // Szűrő opciók (select mezőkhez)
+  const options = useMemo<FilterOptions>(() => getFilterOptions(lang), [lang]);
+
+  // Aktív szűrők chip-jeihez
+  const active = useMemo(() => {
+    return Array.from(query.entries()).flatMap(([key, value]) => {
+      if (!value) return [];
+      const option = options[key]?.values.find(([v]) => v === value);
+      const numberField = NUMERIC_FILTERS.find(([id]) => id === key);
+      const label =
+        option?.[1] ??
+        (Object.hasOwn(amenityLabels, key)
+          ? pick(lang, ...amenityLabels[key])
+          : key === "featured"
+            ? pick(lang, "Kiemelt", "Featured")
+            : numberField
+              ? numberField[lang === "hu" ? 1 : 2] + " " + value
+              : "");
+      return label ? [[key, label]] : [];
+    });
+  }, [query, options, lang]);
+
   function update(changes: Record<string, string>) {
     const q = new URLSearchParams(query.toString());
     for (const [k, v] of Object.entries(changes)) {
@@ -37,96 +78,7 @@ export default function Catalog({
     }
     router.push(path + (q.size ? "?" + q : ""), { scroll: false });
   }
-  const numeric = [
-    ["minPrice", "Min. ár (Ft)", "Min price (HUF)"],
-    ["maxPrice", "Max. ár (Ft)", "Max price (HUF)"],
-    ["minArea", "Min. m²", "Min m²"],
-    ["maxArea", "Max. m²", "Max m²"],
-    ["rooms", "Min. szobaszám", "Min rooms"],
-    ["beds", "Min. hálószoba", "Min bedrooms"],
-  ];
-  const items = properties
-    .filter(
-      (p) =>
-        (!favorites || saved.includes(p.id)) &&
-        (!get("city") || p.location === get("city")) &&
-        (!get("district") || p.district === get("district")) &&
-        (!get("type") || p.propertyType === get("type")) &&
-        (!get("condition") || p.condition === get("condition")) &&
-        (!get("featured") || p.featured) &&
-        p.price >= parseNum("minPrice", 0) &&
-        p.price <= parseNum("maxPrice", Infinity) &&
-        p.floorArea >= parseNum("minArea", 0) &&
-        p.floorArea <= parseNum("maxArea", Infinity) &&
-        p.rooms >= parseNum("rooms", 0) &&
-        p.bedrooms >= parseNum("beds", 0) &&
-        Object.keys(amenityLabels).every(
-          (k) => !get(k) || (p.amenities as readonly string[]).includes(k),
-        ) &&
-        (get("budget") === "under"
-          ? p.price <= 3e8
-          : get("budget") === "mid"
-            ? p.price >= 3e8 && p.price <= 6e8
-            : get("budget") === "over"
-              ? p.price >= 6e8
-              : true),
-    )
-    .sort((a, b) =>
-      get("sort") === "low"
-        ? a.price - b.price
-        : get("sort") === "high"
-          ? b.price - a.price
-          : get("sort") === "area"
-            ? b.floorArea - a.floorArea
-            : b.createdAt.localeCompare(a.createdAt),
-    );
-  const options: Record<string, { label: string; values: [string, string][] }> =
-    {
-      city: {
-        label: t("Város", "City"),
-        values: Array.from(new Set(properties.map((p) => p.location))).map(
-          (v) => [v, v],
-        ),
-      },
-      district: {
-        label: t("Környék", "District"),
-        values: locations.map((l) => [l.id, l.title[lang]]),
-      },
-      type: {
-        label: t("Ingatlantípus", "Property type"),
-        values: Object.entries(typeLabels).map(([v, l]) => [v, t(...l)]),
-      },
-      condition: {
-        label: t("Állapot", "Condition"),
-        values: [
-          ["new", t("Új építésű", "New build")],
-          ["resale", t("Használt", "Resale")],
-        ],
-      },
-      budget: {
-        label: t("Ársáv", "Budget"),
-        values: [
-          ["under", "≤ 300 M HUF"],
-          ["mid", "300–600 M HUF"],
-          ["over", "≥ 600 M HUF"],
-        ],
-      },
-    };
-  const active = Array.from(query.entries()).flatMap(([key, value]) => {
-    if (!value) return [];
-    const option = options[key]?.values.find(([v]) => v === value);
-    const numberField = numeric.find(([id]) => id === key);
-    const label =
-      option?.[1] ??
-      (Object.hasOwn(amenityLabels, key)
-        ? t(...amenityLabels[key])
-        : key === "featured"
-          ? t("Kiemelt", "Featured")
-          : numberField
-            ? numberField[lang === "hu" ? 1 : 2] + " " + value
-            : "");
-    return label ? [[key, label]] : [];
-  });
+
   return (
     <section className="wrap section interior">
       <small className="eyebrow">AUREL ESTATES</small>
@@ -154,8 +106,8 @@ export default function Catalog({
                 const data = new FormData(e.currentTarget);
                 const keys = [
                   ...Object.keys(options),
-                  ...numeric.map((n) => n[0]),
-                  ...Object.keys(amenityLabels),
+                  ...NUMERIC_FILTERS.map((n) => n[0]),
+                  ...AMENITY_FILTER_KEYS,
                   "featured",
                 ];
                 update(
@@ -166,20 +118,23 @@ export default function Catalog({
                 setExpanded(false);
               }}
             >
-              {Object.entries(options).map(([key, o]) => (
-                <label key={key}>
-                  {o.label}
-                  <select name={key} defaultValue={get(key)}>
-                    <option value="">{t("Mind", "Any")}</option>
-                    {o.values.map(([v, l]) => (
-                      <option key={v} value={v}>
-                        {l}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              {numeric.map(([key, h, e]) => (
+              {Object.entries(options).map(([key, o]) => {
+                if (!o) return null;
+                return (
+                  <label key={key}>
+                    {o.label}
+                    <select name={key} defaultValue={get(key)}>
+                      <option value="">{t("Mind", "Any")}</option>
+                      {o.values.map(([v, l]) => (
+                        <option key={v} value={v}>
+                          {l}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+              {NUMERIC_FILTERS.map(([key, h, e]) => (
                 <label key={key}>
                   {t(h, e)}
                   <input

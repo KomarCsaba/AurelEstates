@@ -6,7 +6,7 @@ export type Amenity = "terrace" | "garden" | "garage" | "pool" | "panorama";
 
 type LocalizedText = { hu: string; en: string };
 
-interface Listing {
+export interface Listing {
   id: string;
   slug: string;
   title: LocalizedText;
