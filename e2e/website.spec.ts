@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+
+function futureDate(days = 30): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split("T")[0];
+}
 test.beforeAll(() => mkdirSync("screenshots", { recursive: true }));
 test("home, search, filters, sorting and language context", async ({
   page,
@@ -76,7 +82,7 @@ test("property gallery, keyboard and demonstration appointment", async ({
   await page.getByLabel("Viewing date").fill("2000-01-01");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.locator("form").getByRole("alert")).toBeVisible();
-  await page.getByLabel("Viewing date").fill("2099-12-01");
+  await page.getByLabel("Viewing date").fill(futureDate(30));
   await page.getByLabel("Sample time").selectOption("13:00");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Name", { exact: true }).fill("Demo Visitor");
