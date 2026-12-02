@@ -12,7 +12,9 @@ test("home, search, filters, sorting and language context", async ({
     .locator(".hero img")
     .evaluate((img: HTMLImageElement) => img.decode());
   await page.screenshot({ path: "screenshots/home-desktop.png" });
-  await page.getByLabel("Location", { exact: true }).selectOption("ii");
+  await page
+    .getByRole("combobox", { name: "Location", exact: true })
+    .selectOption("ii");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page).toHaveURL(/district=ii/);
   await expect(page.locator(".estate-card").first()).toBeVisible();
@@ -41,6 +43,7 @@ test("catalogue, saved properties and map selection", async ({ page }) => {
     .first()
     .click();
   await page.getByRole("link", { name: "Favorites", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/favorites$/);
   await page.reload();
   await expect(page.locator(".estate-card h3")).toHaveText(name);
   await page.getByRole("button", { name: /Favorite ·/ }).click();
@@ -69,10 +72,10 @@ test("property gallery, keyboard and demonstration appointment", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await page.getByLabel("Viewing date").fill("2000-01-01");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await page.getByLabel("Viewing date").fill("2099-12-01");
   await page.getByLabel("Sample time").selectOption("13:00");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -113,6 +116,7 @@ test("mobile navigation, layout and keyboard access", async ({ page }) => {
     page.getByRole("link", { name: "Ugrás a tartalomra" }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
+  await page.locator(".hero-kicker").click();
   await page.screenshot({ path: "screenshots/home-mobile.png" });
   await page.getByRole("button", { name: "Menü" }).click();
   await page

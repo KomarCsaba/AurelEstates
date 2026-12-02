@@ -50,9 +50,9 @@ export default function Catalog({
         (!get("condition") || p.condition === get("condition")) &&
         (!get("featured") || p.featured) &&
         p.price >= Number(get("minPrice")) &&
-        p.price <= (Number(get("maxPrice")) || Infinity) &&
+        p.price <= Number(get("maxPrice") || Infinity) &&
         p.floorArea >= Number(get("minArea")) &&
-        p.floorArea <= (Number(get("maxArea")) || Infinity) &&
+        p.floorArea <= Number(get("maxArea") || Infinity) &&
         p.rooms >= Number(get("rooms")) &&
         p.bedrooms >= Number(get("beds")) &&
         Object.keys(amenityLabels).every(
@@ -75,9 +75,6 @@ export default function Catalog({
             ? b.floorArea - a.floorArea
             : b.createdAt.localeCompare(a.createdAt),
     );
-  const active = Array.from(query.entries()).filter(
-    ([k, v]) => v && !["sort", "view"].includes(k),
-  );
   const options: Record<string, { label: string; values: [string, string][] }> =
     {
       city: {
@@ -110,6 +107,21 @@ export default function Catalog({
         ],
       },
     };
+  const active = Array.from(query.entries()).flatMap(([key, value]) => {
+    if (!value) return [];
+    const option = options[key]?.values.find(([v]) => v === value);
+    const numberField = numeric.find(([id]) => id === key);
+    const label =
+      option?.[1] ??
+      (Object.hasOwn(amenityLabels, key)
+        ? t(...amenityLabels[key])
+        : key === "featured"
+          ? t("Kiemelt", "Featured")
+          : numberField
+            ? numberField[lang === "hu" ? 1 : 2] + " " + value
+            : "");
+    return label ? [[key, label]] : [];
+  });
   return (
     <section className="wrap section interior">
       <small className="eyebrow">AUREL ESTATES</small>
@@ -200,14 +212,7 @@ export default function Catalog({
         <div className="chips">
           {active.map(([k, v]) => (
             <button key={k} onClick={() => update({ [k]: "" })}>
-              {options[k]?.values.find((o) => o[0] === v)?.[1] ||
-                (amenityLabels[k]
-                  ? t(...amenityLabels[k])
-                  : numeric.find((n) => n[0] === k)?.[lang === "hu" ? 1 : 2] +
-                    " " +
-                    v
-                ).replace("undefined 1", t("Kiemelt", "Featured"))}{" "}
-              ×
+              {v} ×
             </button>
           ))}
           <button

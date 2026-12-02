@@ -1,12 +1,5 @@
 export default {
-  cleanDistDir: false,
-  experimental: { cpus: 2 },
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "images.pexels.com" },
-    ],
-  },
+  cleanDistDir: process.env.KEEP_BUILD_CACHE !== "1",
   async redirects() {
     return [
       { source: "/", destination: "/hu", permanent: false },
