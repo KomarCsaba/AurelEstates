@@ -2,6 +2,14 @@
 
 Magyar és angol nyelvű, fiktív ingatlaniroda webfejlesztői portfólióhoz. A felület 16 részletes mintaingatlant, három közvetítőt és hat építészeti cikket kapcsol össze. A budapesti és balatoni helyszínek hozzávetőlegesek.
 
+## Portfóliónézetek
+
+![A kétnyelvű oldal asztali nyitóképernyője](docs/portfolio/home-desktop.webp)
+
+[Ingatlankatalógus](docs/portfolio/catalogue.webp) · [Ingatlan adatlapja](docs/portfolio/property.webp) · [Magyar mobilnézet](docs/portfolio/home-mobile.webp)
+
+Az öt eredeti PNG-képernyőkép, köztük a térképnézet, a [tesztfutás mellékletében](https://github.com/KomarCsaba/AurelEstates/actions/runs/46791913038/artifacts/15561352889) tölthető le.
+
 ## Helyi indítás
 
 Node.js 22 LTS és npm szükséges.
