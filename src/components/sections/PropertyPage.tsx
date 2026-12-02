@@ -15,7 +15,7 @@ export default function PropertyPage({
   lang: Locale;
 }) {
   const t = (h: string, e: string) => pick(lang, h, e),
-    agent = agents[p.agentId],
+    agent = agents.find((a) => a.id === p.agentId)!,
     area = locations.find((l) => l.id === p.district)!;
   const specs = [
     [t("Alapterület", "Floor area"), p.floorArea + " m²"],

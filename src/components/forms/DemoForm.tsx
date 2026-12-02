@@ -18,6 +18,15 @@ function today() {
     String(d.getDate()).padStart(2, "0"),
   ].join("-");
 }
+function maxDate() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + 1);
+  return [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
+}
 export default function DemoForm({
   lang,
   mode,
@@ -113,7 +122,7 @@ export default function DemoForm({
                 ? z
                     .string()
                     .regex(/^\d{4}-\d{2}-\d{2}$/)
-                    .refine((v) => v >= today())
+                    .refine((v) => v >= today() && v <= maxDate())
                 : f.options
                   ? z.string().refine((v) => f.options!.includes(v))
                   : z.string().min(1);
@@ -232,6 +241,7 @@ export default function DemoForm({
                         ? 1
                         : undefined
                   }
+                  max={f.type === "date" ? maxDate() : undefined}
                   autoComplete="off"
                   value={data[f.key] || ""}
                   onChange={(e) =>

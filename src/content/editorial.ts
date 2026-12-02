@@ -171,8 +171,19 @@ export const articles: JournalArticle[] = [
   },
 ];
 
-export const agents = [
+export interface Agent {
+  id: string;
+  slug: string;
+  name: string;
+  role: Translation<string>;
+  bio: Translation<string>;
+  specialties: Translation<string[]>;
+  languages: Translation<string>;
+}
+
+export const agents: Agent[] = [
   {
+    id: "ae-001",
     slug: "varga-lilla",
     name: "Varga Lilla",
     role: bilingual("Budai ingatlanok tanácsadója", "Buda residential advisor"),
@@ -187,6 +198,7 @@ export const agents = [
     languages: bilingual("Magyar, angol", "Hungarian, English"),
   },
   {
+    id: "ae-002",
     slug: "fekete-mark",
     name: "Fekete Márk",
     role: bilingual(
@@ -204,6 +216,7 @@ export const agents = [
     languages: bilingual("Magyar, angol, német", "Hungarian, English, German"),
   },
   {
+    id: "ae-003",
     slug: "szabo-nora",
     name: "Szabó Nóra",
     role: bilingual("Balatoni ingatlanok tanácsadója", "Lake Balaton advisor"),

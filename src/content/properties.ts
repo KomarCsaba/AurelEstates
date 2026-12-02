@@ -30,7 +30,7 @@ export interface Listing {
   floorPlan: string | null;
   featured: boolean;
   status: "available" | "reserved";
-  agentId: number;
+  agentId: string;
   createdAt: string;
 }
 
@@ -82,7 +82,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: true,
     status: "available",
-    agentId: 0,
+    agentId: "ae-001",
     createdAt: "2026-11-29",
   },
   {
@@ -115,7 +115,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: true,
     status: "available",
-    agentId: 1,
+    agentId: "ae-002",
     createdAt: "2026-11-28",
   },
   {
@@ -148,7 +148,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: true,
     status: "available",
-    agentId: 2,
+    agentId: "ae-003",
     createdAt: "2026-11-27",
   },
   {
@@ -181,7 +181,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: true,
     status: "available",
-    agentId: 0,
+    agentId: "ae-001",
     createdAt: "2026-11-26",
   },
   {
@@ -214,7 +214,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: true,
     status: "available",
-    agentId: 1,
+    agentId: "ae-002",
     createdAt: "2026-11-25",
   },
   {
@@ -247,7 +247,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 2,
+    agentId: "ae-003",
     createdAt: "2026-11-24",
   },
   {
@@ -280,7 +280,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "reserved",
-    agentId: 0,
+    agentId: "ae-001",
     createdAt: "2026-11-23",
   },
   {
@@ -313,7 +313,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 1,
+    agentId: "ae-002",
     createdAt: "2026-11-22",
   },
   {
@@ -346,7 +346,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 2,
+    agentId: "ae-003",
     createdAt: "2026-11-21",
   },
   {
@@ -379,7 +379,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 0,
+    agentId: "ae-001",
     createdAt: "2026-11-20",
   },
   {
@@ -412,7 +412,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 1,
+    agentId: "ae-002",
     createdAt: "2026-11-19",
   },
   {
@@ -445,7 +445,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "reserved",
-    agentId: 2,
+    agentId: "ae-003",
     createdAt: "2026-11-18",
   },
   {
@@ -478,7 +478,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 0,
+    agentId: "ae-001",
     createdAt: "2026-11-17",
   },
   {
@@ -511,7 +511,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 1,
+    agentId: "ae-002",
     createdAt: "2026-11-16",
   },
   {
@@ -544,7 +544,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 2,
+    agentId: "ae-003",
     createdAt: "2026-11-15",
   },
   {
@@ -577,7 +577,7 @@ export const properties: Listing[] = [
     floorPlan: null,
     featured: false,
     status: "available",
-    agentId: 0,
+    agentId: "ae-001",
     createdAt: "2026-11-14",
   },
 ];

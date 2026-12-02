@@ -69,8 +69,7 @@ export default function EditorialPage({
     );
   }
   if (section === "agents" && slug) {
-    const index = agents.findIndex((a) => a.slug === slug),
-      a = agents[index];
+    const a = agents.find((a) => a.slug === slug)!;
     return (
       <div className="wrap section interior">
         <Link className="breadcrumb" href={base + "/agents"}>
@@ -97,7 +96,7 @@ export default function EditorialPage({
         <h2>{t("Kapcsolódó ingatlanok", "Selected properties")}</h2>
         <div className="catalog-grid">
           {properties
-            .filter((p) => p.agentId === index)
+            .filter((p) => p.agentId === a.id)
             .map((p) => (
               <Card p={p} lang={lang} key={p.id} />
             ))}
