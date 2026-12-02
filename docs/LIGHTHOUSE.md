@@ -101,13 +101,13 @@ Create `lighthouserc.json`:
 
 ## Current Baseline (as of 2026-12-02)
 
-| Page | Performance | Accessibility | Best Practices | SEO |
-|------|-------------|---------------|----------------|-----|
-| Home (/en) | TBD | TBD | TBD | TBD |
-| Catalogue (/en/properties) | TBD | TBD | TBD | TBD |
-| Property Detail (/en/properties/duna-loggia) | TBD | TBD | TBD | TBD |
+| Page | Performance | Accessibility | Best Practices | SEO | LCP | FCP | CLS | TBT |
+|------|-------------|---------------|----------------|-----|-----|-----|-----|-----|
+| Home (/en) | 57 | 96 | 96 | 69 | 4.3s | 1.0s | 0 | 1,940ms |
+| Catalogue (/en/properties) | 100 | 100 | 96 | 66 | 0.8s | 0.8s | 0.016 | 90ms |
+| Property Detail (/en/properties/duna-loggia) | 83 | 100 | 96 | 69 | 3.6s | 2.6s | 0 | 210ms |
 
-*Run Lighthouse to establish baseline metrics.*
+*Measured with Lighthouse 13.6.0 on mobile emulation (Moto G Power 2022).*
 
 ## Optimization Checklist
 
